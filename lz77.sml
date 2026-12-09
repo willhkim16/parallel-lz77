@@ -91,17 +91,6 @@ fun factorize_helper (input: Word8Vector.vector) (index: int)
 fun factorize (input: Word8Vector.vector) : factor list =
   factorize_helper input 0 []
 
-val test_input = Byte.stringToBytes "abracadabra"
-(*
-val _ = print (Byte.bytesToString (decode (Seq.fromList abracadabra)) ^ "\n")
-val _ = print
-  (Byte.bytesToString (decode (Seq.fromList [Lit 0wx61, Copy (3, 1)])) ^ "\n")
-
-
-val _ = print (Int.toString (match_length test_input 3 0) ^ "\n")
-val _ = print (Int.toString (match_length test_input 7 0) ^ "\n")
-*)
-
 fun factor_to_string (Lit b) =
       "Lit " ^ String.str (Byte.byteToChar b)
   | factor_to_string (Copy (len, dist)) =
@@ -109,8 +98,6 @@ fun factor_to_string (Lit b) =
 
 fun print_factors (factors: factor list) : unit =
   print (String.concatWith "\n" (List.map factor_to_string factors) ^ "\n")
-
-val _ = print_factors (Benchmark.run "factorize" (fn _ => factorize test_input))
 
 fun roundtrip (s: string) : unit =
   let
@@ -122,7 +109,3 @@ fun roundtrip (s: string) : unit =
       (s ^ ": " ^ (if Byte.bytesToString ds = s then "ok" else "MISMATCH")
        ^ "\n")
   end
-
-val _ = roundtrip "abracadabra"
-val _ = roundtrip "aaaa"
-val _ = roundtrip ""

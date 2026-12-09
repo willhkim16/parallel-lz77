@@ -1,10 +1,14 @@
 MPL = mpl
+FLAGS = -default-type int64 -default-type word64
 
-build/main: main.mlb main.sml
-		mkdir -p build
-		$(MPL) -default-type int64 -default-type word64 -output build/main main.mlb
+build/demo: demo.mlb demo.sml lz77.sml
+	mkdir -p build
+	$(MPL) $(FLAGS) -output build/demo demo.mlb
+
+demo: build/demo
+	./build/demo
 
 lib:
-		smlpkg sync
+	smlpkg sync
 
-.PHONY: lib
+.PHONY: lib demo
