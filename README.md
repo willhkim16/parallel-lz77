@@ -1,13 +1,103 @@
 # parallel-lz77
 
-Parallel LZ77 factorization in [MaPLe](https://github.com/MPLLang/mpl).
+Parallel LZ77 factorization in [MaPLe](https://github.com/MPLLang/mpl), following
+Shun and Zhao, "Practical Parallel Lempel-Ziv Factorization" (DCC 2013).
+
+The factorization is the greedy one with an unbounded window. Each factor is either a
+literal byte or a copy of the longest match that starts anywhere earlier in the text.
+For `abracadabra`:
+
+```
+Lit a
+Lit b
+Lit r
+Copy (1, 3)
+Lit c
+Copy (1, 5)
+Lit d
+Copy (4, 7)
+```
+
+`Copy (4, 7)` means: copy 4 bytes starting 7 positions back.
+
+## Status
+
+Work in progress. There are no timings yet.
+
+| Stage | State |
+| --- | --- |
+| Decoder and brute-force factorizer (the reference) | done |
+| Suffix array | reused, see [`suffix-array/`](suffix-array/README.md) |
+| Nearest smaller values, sequential | done |
+| Fast sequential factorizer | not started |
+| Nearest smaller values, parallel | not started |
+| Longest earlier match, parallel | not started |
+| Parse by pointer jumping | not started |
+| Speedup measurements | not started |
 
 ## Build
 
 Needs `mpl` and [`smlpkg`](https://github.com/diku-dk/smlpkg).
 
 ```
-make lib    # fetch mpllib, once
-make
-./build/main
+make lib      # fetch mpllib, once
+make demo     # factorize abracadabra with the brute-force reference and print the factors
+make          # build the timing program, build/main
 ```
+
+## Checks
+
+Every stage has a check that runs it on a fixed set of inputs and compares the output
+with expected answers in `test/expected.sml`. A failure names the input and the first
+position that differs.
+
+```
+make check-nsv    # one stage
+make check-all    # every stage, stopping at the first one that is not written yet
+```
+
+The checks are `sa`, `nsv`, `fast`, `nsv-par`, `match`, `match-blocks`, `walk`, `jump` and
+`sample`. A stage that is not written yet reports `NOT CONNECTED`.
+
+## Timing a file
+
+```
+./build/main FILE -impl fast
+./build/main @mpl procs 8 -- FILE -impl par
+```
+
+`-impl` picks the implementation: `fast` (sequential), `par` (parallel), `brute` (the
+reference, small files only) or `sa` (the suffix array alone). The program decodes its
+own output and compares it with the input. With `-expect FACTORS` it also compares the
+factors with a list of expected ones. `-repeat N` sets the number of timed runs.
+
+## Inputs and experiments
+
+The input files are too large to commit. `scripts/make-inputs.py` downloads or generates
+them into `data/`, and [`INPUTS.md`](INPUTS.md) records each file's source and SHA-256.
+
+```
+scripts/run.sh data/cit-10mb.txt     # time each implementation at several processor counts
+scripts/collect.py                   # turn the newest log into results/times.csv
+scripts/plot.py results/times.csv --input cit-10mb.txt
+```
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `lz77.sml` | the factorizer |
+| `connect.sml` | names each stage and its type, for the checks and the timing program |
+| `main.sml` | the timing program |
+| `demo.sml` | small sample runs |
+| `stage.sml` | times one stage |
+| `suffix-array/` | the reused suffix array and its wrapper |
+| `test/` | the checks and their expected answers |
+| `scripts/` | input files, experiment runs, the speedup plot |
+
+## Reused code
+
+`suffix-array/PrefixDoubling.sml` is from
+[Parallel ML Bench](https://github.com/MPLLang/parallel-ml-bench) by Lawrence Wang, under
+the MIT license. What was changed, and why, is in
+[`suffix-array/README.md`](suffix-array/README.md).
