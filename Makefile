@@ -16,6 +16,10 @@ build/check: check.mlb test/expected.sml test/check.sml test/run.sml $(SRC)
 $(addprefix check-,$(CHECKS)): build/check
 	./build/check $(@:check-%=%)
 
+# the fast factorizer on a real file, against the expected factors
+check-file: build/main
+	./build/main data/cit-100kb.txt -impl fast -expect test/cit-100kb.factors
+
 build/demo: demo.mlb demo.sml lz77.sml
 	mkdir -p build
 	$(MPL) $(FLAGS) -output build/demo demo.mlb
@@ -26,4 +30,4 @@ demo: build/demo
 lib:
 	smlpkg sync
 
-.PHONY: lib demo $(addprefix check-,$(CHECKS))
+.PHONY: lib demo check-file $(addprefix check-,$(CHECKS))
