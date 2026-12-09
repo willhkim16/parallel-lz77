@@ -1,3 +1,6 @@
 lib/github.com/mpllang/mpllib/sources.mpl.mlb
+suffix-array/PrefixDoubling.sml
+suffix-array/SuffixArray.sml
+stage.sml
 lz77.sml
 demo.sml
