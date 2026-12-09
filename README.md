@@ -101,3 +101,8 @@ scripts/plot.py results/times.csv --input cit-10mb.txt
 [Parallel ML Bench](https://github.com/MPLLang/parallel-ml-bench) by Lawrence Wang, under
 the MIT license. What was changed, and why, is in
 [`suffix-array/README.md`](suffix-array/README.md).
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). The reused suffix array keeps its own notice in
+`suffix-array/LICENSE`.
