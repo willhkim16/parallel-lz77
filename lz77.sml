@@ -91,11 +91,6 @@ fun factorize_helper (input: Word8Vector.vector) (index: int)
 fun factorize (input: Word8Vector.vector) : factor list =
   factorize_helper input 0 []
 
-(* TODO: nearest smaller values. For each row of a sequence of ints, find the
- * nearest row above it that holds a smaller value, and the nearest row below
- * it that does. One pass down and one pass up, each touching a row a constant
- * number of times. Check it on abracadabra's suffix array:
- * 10 7 0 3 5 8 1 4 6 9 2 *)
 fun nearest_smaller_value_helper (dir: int) (rows: int Seq.t) (rows_pos: int)
   (stack: int list) (result: int list) : int Seq.t =
   if rows_pos < Seq.length rows andalso rows_pos >= 0 then
