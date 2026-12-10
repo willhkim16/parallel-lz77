@@ -13,28 +13,35 @@
  *)
 structure SuffixArray :>
 sig
-  val make : string -> int Seq.t
+  val make: string -> int Seq.t
 end =
 struct
 
   (* Is the suffix at i smaller than the suffix at j? Direct comparison, used only for tiny inputs. *)
   fun suffix_less s (i, j) =
-    String.compare (String.extract (s, i, NONE), String.extract (s, j, NONE)) = LESS
+    String.compare (String.extract (s, i, NONE), String.extract (s, j, NONE))
+    = LESS
 
   (* Insertion sort of the positions, for inputs shorter than 4 bytes. *)
   fun tiny s =
     let
       fun insert (x, []) = [x]
-        | insert (x, y :: ys) = if suffix_less s (x, y) then x :: y :: ys else y :: insert (x, ys)
+        | insert (x, y :: ys) =
+            if suffix_less s (x, y) then x :: y :: ys else y :: insert (x, ys)
     in
-      Seq.fromList (List.foldl insert [] (List.tabulate (String.size s, fn i => i)))
+      Seq.fromList (List.foldl insert []
+        (List.tabulate (String.size s, fn i => i)))
     end
 
   (* How many zero bytes the input ends with. *)
   fun trailing_zeros s =
     let
       val n = String.size s
-      fun count k = if k < n andalso String.sub (s, n - 1 - k) = Char.minChar then count (k + 1) else k
+      fun count k =
+        if k < n andalso String.sub (s, n - 1 - k) = Char.minChar then
+          count (k + 1)
+        else
+          k
     in
       count 0
     end
@@ -43,22 +50,31 @@ struct
     let
       val n = String.size s
     in
-      if n < 4 then tiny s
+      if n < 4 then
+        tiny s
       else
         let
           val sa = PrefixDoublingSuffixArray.makeSuffixArray s
           val z = trailing_zeros s
         in
-          if z < 2 then sa
+          if z < 2 then
+            sa
           else
             let
               (* The z suffixes inside the final run of zeros must already hold rows 0 .. z-1, in
                * some order. Check that before rewriting, so a surprise fails loudly. *)
-              val in_run = SeqBasis.reduce 4096 (fn (a, b) => a andalso b) true (0, z)
-                (fn r => Seq.nth sa r >= n - z)
-              val () = if in_run then () else raise Fail "SuffixArray.make: unexpected order in the final run of zero bytes"
+              val in_run =
+                SeqBasis.reduce 4096 (fn (a, b) => a andalso b) true (0, z)
+                  (fn r => Seq.nth sa r >= n - z)
+              val () =
+                if in_run then
+                  ()
+                else
+                  raise Fail
+                    "SuffixArray.make: unexpected order in the final run of zero bytes"
               (* Shortest first: row r holds position n - 1 - r. *)
-              val () = ForkJoin.parfor 4096 (0, z) (fn r => ArraySlice.update (sa, r, n - 1 - r))
+              val () = ForkJoin.parfor 4096 (0, z) (fn r =>
+                ArraySlice.update (sa, r, n - 1 - r))
             in
               sa
             end

@@ -21,7 +21,6 @@ fun get_length (factors: factor Seq.t) : int =
       len (Seq.nth factors i))
   end
 
-
 fun decode (factors: factor Seq.t) : Word8Vector.vector =
   let
     val count = Seq.length factors
@@ -112,7 +111,6 @@ fun nearest_smaller_value_helper (dir: int) (rows: int Seq.t) (rows_pos: int)
     Seq.fromList (List.rev result)
   else
     Seq.fromList result
-
 
 fun nearest_smaller_value (rows: int Seq.t) : (int Seq.t * int Seq.t) =
   let

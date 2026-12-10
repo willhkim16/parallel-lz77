@@ -17,10 +17,12 @@ struct
 
   (* values -> (above, below): for every row, the nearest smaller value above it and the
    * nearest smaller value below it. One pass down and one pass up. *)
-  val nearest_smaller: int Seq.t -> int Seq.t * int Seq.t = nearest_smaller_value
+  val nearest_smaller: int Seq.t -> int Seq.t * int Seq.t =
+    nearest_smaller_value
 
   (* The fast sequential factorizer: the text -> its greedy factors. *)
-  val factorize_fast: Word8Vector.vector -> factor Seq.t = not_yet "factorize_fast"
+  val factorize_fast: Word8Vector.vector -> factor Seq.t =
+    not_yet "factorize_fast"
 
   (* The same answers as nearest_smaller, computed without the chain. *)
   val nearest_smaller_par: int Seq.t -> int Seq.t * int Seq.t =
@@ -46,9 +48,10 @@ struct
   (* The same factors, by pointer jumping over samples. The sample spacing comes first. *)
   val
     parse_sample: int
-                 -> Word8Vector.vector * int Seq.t * int Seq.t
-                 -> factor Seq.t = not_yet "parse_sample"
+                  -> Word8Vector.vector * int Seq.t * int Seq.t
+                  -> factor Seq.t = not_yet "parse_sample"
 
   (* The whole parallel factorizer, for build/main -impl par. *)
-  val factorize_par: Word8Vector.vector -> factor Seq.t = not_yet "factorize_par"
+  val factorize_par: Word8Vector.vector -> factor Seq.t =
+    not_yet "factorize_par"
 end
