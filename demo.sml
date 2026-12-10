@@ -11,7 +11,7 @@ val _ = print (Int.toString (match_length test_input 3 0) ^ "\n")
 val _ = print (Int.toString (match_length test_input 7 0) ^ "\n")
 *)
 
-val _ = print_factors (Benchmark.run "factorize" (fn _ => factorize test_input))
+val _ = print_factors (Benchmark.run "factorize" (fn _ => factorize_brute test_input))
 
 val _ = roundtrip "abracadabra"
 val _ = roundtrip "aaaa"

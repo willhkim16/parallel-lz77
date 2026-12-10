@@ -28,7 +28,7 @@ val factorize_with: Word8Vector.vector -> factor Seq.t =
   case impl of
     "fast" => Connect.factorize_fast
   | "par" => Connect.factorize_par
-  | "brute" => (fn v => Seq.fromList (factorize v))
+  | "brute" => (fn v => Seq.fromList (factorize_brute v))
   | "sa" => (fn _ => Seq.empty ())
   | other => stop ("-impl " ^ other ^ ": expected fast, par, brute or sa")
 

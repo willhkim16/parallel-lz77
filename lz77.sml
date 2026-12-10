@@ -70,7 +70,7 @@ fun best_match_helper (input: Word8Vector.vector) (i: int) (index: int)
 fun best_match (input: Word8Vector.vector) (i: int) : (int * int) =
   best_match_helper input i 0 0 0
 
-fun factorize_helper (input: Word8Vector.vector) (index: int)
+fun factorize_brute_helper (input: Word8Vector.vector) (index: int)
   (factors: factor list) : factor list =
   let
     val input_length = Word8Vector.length input
@@ -78,17 +78,17 @@ fun factorize_helper (input: Word8Vector.vector) (index: int)
   in
     if (index < input_length) then
       if len = 0 then
-        factorize_helper input (index + 1)
+        factorize_brute_helper input (index + 1)
           (Lit (Word8Vector.sub (input, index)) :: factors)
       else
-        factorize_helper input (index + len)
+        factorize_brute_helper input (index + len)
           (Copy (len, index - pos) :: factors)
     else
       List.rev factors
   end
 
-fun factorize (input: Word8Vector.vector) : factor list =
-  factorize_helper input 0 []
+fun factorize_brute (input: Word8Vector.vector) : factor list =
+  factorize_brute_helper input 0 []
 
 fun nearest_smaller_values_helper (dir: int) (rows: int Seq.t) (rows_pos: int)
   (stack: int list) (result: int list) : int Seq.t =
@@ -132,7 +132,7 @@ fun print_factors (factors: factor list) : unit =
 fun roundtrip (s: string) : unit =
   let
     val v = Byte.stringToBytes s
-    val fs = factorize v
+    val fs = factorize_brute v
     val ds = decode (Seq.fromList fs)
   in
     print
