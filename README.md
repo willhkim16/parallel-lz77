@@ -29,7 +29,7 @@ Work in progress. There are no timings yet.
 | Decoder and brute-force factorizer (the reference) | done |
 | Suffix array | reused, see [`suffix-array/`](suffix-array/README.md) |
 | Nearest smaller values, sequential | done |
-| Sequential factorizer | not started |
+| Sequential factorizer | done |
 | Nearest smaller values, parallel | not started |
 | Longest earlier match, parallel | not started |
 | Parse by pointer jumping | not started |

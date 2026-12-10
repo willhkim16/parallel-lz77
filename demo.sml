@@ -21,3 +21,9 @@ val suff_array = Seq.fromList [10, 7, 0, 3, 5, 8, 1, 4, 6, 9, 2]
 val (above, below) = nearest_smaller_values suff_array
 val _ = print ("above: " ^ Seq.toString Int.toString above ^ "\n")
 val _ = print ("below: " ^ Seq.toString Int.toString below ^ "\n")
+
+val by_pos = sort_candidates_by_position suff_array (above, below)
+val _ = print ("above by position: " ^ Seq.toString Int.toString (Seq.map #1 by_pos) ^ "\n")
+val _ = print ("below by position: " ^ Seq.toString Int.toString (Seq.map #2 by_pos) ^ "\n")
+
+val _ = print_factors (Seq.toList (factorize_seq test_input))

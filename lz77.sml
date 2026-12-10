@@ -121,6 +121,43 @@ fun nearest_smaller_values (rows: int Seq.t) : (int Seq.t * int Seq.t) =
     (above, below)
   end
 
+fun sort_candidates_by_position (sa: int Seq.t) (c: int Seq.t * int Seq.t) :
+  (int * int) Seq.t =
+  let
+    val len = Seq.length sa
+    val sc = Array.array (len, (~1, ~1))
+    val (above, below) = c
+  in
+    ( Util.for (0, len) (fn i =>
+        Array.update (sc, Seq.nth sa i, (Seq.nth above i, Seq.nth below i)))
+    ; ArraySlice.full sc
+    )
+  end
+
+fun factorize_seq (input: Word8Vector.vector) : factor Seq.t =
+  let
+    val sa = SuffixArray.make (Byte.bytesToString input)
+    val c = nearest_smaller_values sa
+    val sc = sort_candidates_by_position sa c
+    val input_length = Word8Vector.length input
+    fun loop (i: int) (acc: factor list) : factor Seq.t =
+      if i < input_length then
+        let
+          val (a, b) = Seq.nth sc i
+          val a_length = if a >= 0 then match_length input i a else ~1
+          val b_length = if b >= 0 then match_length input i b else ~1
+          val (length, pos) =
+            if a_length > b_length then (a_length, a) else (b_length, b)
+        in
+          if length > 0 then loop (i + length) (Copy (length, i - pos) :: acc)
+          else loop (i + 1) (Lit (Word8Vector.sub (input, i)) :: acc)
+        end
+      else
+        Seq.fromList (List.rev acc)
+  in
+    loop 0 []
+  end
+
 fun factor_to_string (Lit b) =
       "Lit " ^ String.str (Byte.byteToChar b)
   | factor_to_string (Copy (len, dist)) =
