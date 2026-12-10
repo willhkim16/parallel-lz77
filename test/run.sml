@@ -5,6 +5,9 @@
  * The functions under test are the ones bound in connect.sml. Expected answers are in
  * expected.sml. *)
 
+(* The factorizers print a line per timed stage; the checks do not need them. *)
+val () = Stage.quiet := true
+
 type text_case =
   { name: string
   , text: string
