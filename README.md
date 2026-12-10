@@ -127,5 +127,5 @@ the MIT license. What was changed, and why, is in
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE). The reused suffix array keeps its own notice in
-`suffix-array/LICENSE`.
+MIT. See [`LICENSE`](LICENSE). The code from Parallel ML Bench has its own license file,
+[`suffix-array/LICENSE`](suffix-array/LICENSE).
