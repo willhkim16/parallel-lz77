@@ -29,7 +29,7 @@ Work in progress. There are no timings yet.
 | Decoder and brute-force factorizer (the reference) | done |
 | Suffix array | reused, see [`suffix-array/`](suffix-array/README.md) |
 | Nearest smaller values, sequential | done |
-| Fast sequential factorizer | not started |
+| Sequential factorizer | not started |
 | Nearest smaller values, parallel | not started |
 | Longest earlier match, parallel | not started |
 | Parse by pointer jumping | not started |
@@ -56,17 +56,17 @@ make check-nsv    # one stage
 make check-all    # every stage, stopping at the first one that is not written yet
 ```
 
-The checks are `sa`, `nsv`, `fast`, `nsv-par`, `match`, `match-blocks`, `walk`, `jump` and
+The checks are `sa`, `nsv`, `seq`, `nsv-par`, `match`, `match-blocks`, `walk`, `jump` and
 `sample`. A stage that is not written yet reports `NOT CONNECTED`.
 
 ## Timing a file
 
 ```
-./build/main FILE -impl fast
+./build/main FILE -impl seq
 ./build/main @mpl procs 8 -- FILE -impl par
 ```
 
-`-impl` picks the implementation: `fast` (sequential), `par` (parallel), `brute` (the
+`-impl` picks the implementation: `seq` (sequential), `par` (parallel), `brute` (the
 reference, small files only) or `sa` (the suffix array alone). The program decodes its
 own output and compares it with the input. With `-expect FACTORS` it also compares the
 factors with a list of expected ones. `-repeat N` sets the number of timed runs.

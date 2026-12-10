@@ -1,6 +1,6 @@
 (* build/check NAME runs one check and exits with a failing status on the first wrong answer.
  *
- *   sa  nsv  fast  nsv-par  match  match-blocks  walk  jump  sample  all
+ *   sa  nsv  seq  nsv-par  match  match-blocks  walk  jump  sample  all
  *
  * The functions under test are the ones bound in connect.sml. Expected answers are in
  * expected.sml. *)
@@ -142,9 +142,9 @@ fun check_factors (check, f: Word8Vector.vector -> factor Seq.t) =
          Check.roundtrip {check = check, input = input} (#text c) fs
        end) texts
 
-fun fast () =
-  let val check = "the fast factorizer"
-  in check_factors (check, Connect.factorize_fast); pass (check, count texts ^ " texts")
+fun seq () =
+  let val check = "the sequential factorizer"
+  in check_factors (check, Connect.factorize_seq); pass (check, count texts ^ " texts")
   end
 
 (* ---------- the longest earlier match at every position ---------- *)
@@ -291,7 +291,7 @@ fun sample () =
 (* ---------- run one ---------- *)
 
 val checks =
-  [ ("sa", sa), ("nsv", nsv), ("fast", fast), ("nsv-par", nsv_par), ("match", match)
+  [ ("sa", sa), ("nsv", nsv), ("seq", seq), ("nsv-par", nsv_par), ("match", match)
   , ("match-blocks", match_blocks), ("walk", walk), ("jump", jump), ("sample", sample)
   ]
 

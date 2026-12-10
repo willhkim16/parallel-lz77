@@ -4,7 +4,7 @@
 #
 #   scripts/run.sh [options] FILE...
 #     -p "1 8 32 64"   processor counts for the parallel factorizer
-#     -i "fast par"    which programs (see build/main): fast and brute run on 1 processor only;
+#     -i "seq par"     which programs (see build/main): seq and brute run on 1 processor only;
 #                      par and sa (the suffix array alone) run at every processor count
 #     -r 5             timed runs of each
 #     -w 0             seconds of warm-up runs before the timed ones
@@ -14,7 +14,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-PROCS="1 8 32 64"; IMPLS="fast par"; REPEAT=5; WARMUP=0; MAXLOAD=2; FORCE=0; LABEL=""
+PROCS="1 8 32 64"; IMPLS="seq par"; REPEAT=5; WARMUP=0; MAXLOAD=2; FORCE=0; LABEL=""
 while getopts "p:i:r:w:l:n:fh" o; do
   case "$o" in
     p) PROCS="$OPTARG" ;; i) IMPLS="$OPTARG" ;; r) REPEAT="$OPTARG" ;; w) WARMUP="$OPTARG" ;;

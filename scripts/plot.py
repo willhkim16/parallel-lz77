@@ -6,7 +6,7 @@
     scripts/plot.py ... -o plot.png        (.png, .svg or .pdf; default results/speedup-<input>.png)
 
 Against the baseline (default): each curve is the baseline's median time divided by the parallel
-factorizer's median time at P processors. The baseline is `-impl fast` on one processor. The
+factorizer's median time at P processors. The baseline is `-impl seq` on one processor. The
 total always has a curve; a stage has one only if the baseline timed a stage with the same name.
 
 --self: each curve is the parallel factorizer's own median time on one processor divided by
@@ -56,7 +56,7 @@ def main():
         sys.exit(f"{len(names) - 1} stages is more than this plot draws; time at most {len(SERIES) - 1} stages")
 
     def base(what):
-        return med.get(("par", 1, what)) if a.self_ else med.get(("fast", 1, what))
+        return med.get(("par", 1, what)) if a.self_ else med.get(("seq", 1, what))
 
     curves = []
     for k, what in enumerate(names):
@@ -65,7 +65,7 @@ def main():
         if pts:
             curves.append((k, what, pts))
     if not curves:
-        sys.exit("nothing to plot: the baseline row is missing (-impl fast at 1 processor, or par at 1 with --self)")
+        sys.exit("nothing to plot: the baseline row is missing (-impl seq at 1 processor, or par at 1 with --self)")
 
     kind = "self-speedup (parallel on 1 processor / parallel on P)" if a.self_ else "speedup against the sequential baseline"
     print(f"{a.input}: {kind}")

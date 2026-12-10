@@ -20,9 +20,9 @@ struct
   val nearest_smaller: int Seq.t -> int Seq.t * int Seq.t =
     nearest_smaller_values
 
-  (* The fast sequential factorizer: the text -> its greedy factors. *)
-  val factorize_fast: Word8Vector.vector -> factor Seq.t =
-    not_yet "factorize_fast"
+  (* The sequential factorizer: the text -> its greedy factors. *)
+  val factorize_seq: Word8Vector.vector -> factor Seq.t =
+    not_yet "factorize_seq"
 
   (* The same answers as nearest_smaller, computed without the chain. *)
   val nearest_smaller_par: int Seq.t -> int Seq.t * int Seq.t =

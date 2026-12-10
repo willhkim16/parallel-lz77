@@ -1,9 +1,9 @@
 (* build/main: factorize one file, check the result, and print lines the timing scripts read.
  *
- *   ./build/main FILE [-impl fast|par|brute|sa] [-expect FACTORS] [-repeat N] [-warmup SECONDS]
+ *   ./build/main FILE [-impl seq|par|brute|sa] [-expect FACTORS] [-repeat N] [-warmup SECONDS]
  *   ./build/main @mpl procs 8 -- FILE -impl par        (the processor count goes before --)
  *
- * -impl    which factorizer from connect.sml: fast (the sequential one, the default), par (the
+ * -impl    which factorizer from connect.sml: seq (the sequential one, the default), par (the
  *          parallel one), brute (the brute-force reference; small files only), or sa (the reused
  *          suffix array alone: it is timed and checked, and nothing is factorized)
  * -expect  a file with one "start length" line per factor (length 0 = a literal); the output
@@ -19,18 +19,18 @@ fun stop s = (say s; OS.Process.exit OS.Process.failure)
 val path =
   case CommandLineArgs.positional () of
     [p] => p
-  | _ => stop "usage: build/main FILE [-impl fast|par|brute|sa] [-expect FACTORS] [-repeat N]"
+  | _ => stop "usage: build/main FILE [-impl seq|par|brute|sa] [-expect FACTORS] [-repeat N]"
 
-val impl = CommandLineArgs.parseString "impl" "fast"
+val impl = CommandLineArgs.parseString "impl" "seq"
 val expect = CommandLineArgs.parseString "expect" ""
 
 val factorize_with: Word8Vector.vector -> factor Seq.t =
   case impl of
-    "fast" => Connect.factorize_fast
+    "seq" => Connect.factorize_seq
   | "par" => Connect.factorize_par
   | "brute" => (fn v => Seq.fromList (factorize_brute v))
   | "sa" => (fn _ => Seq.empty ())
-  | other => stop ("-impl " ^ other ^ ": expected fast, par, brute or sa")
+  | other => stop ("-impl " ^ other ^ ": expected seq, par, brute or sa")
 
 val bytes = ReadFile.contentsBinSeq path
 val n = Seq.length bytes
