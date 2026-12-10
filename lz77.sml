@@ -136,9 +136,10 @@ fun sort_candidates_by_position (sa: int Seq.t) (c: int Seq.t * int Seq.t) :
 
 fun factorize_seq (input: Word8Vector.vector) : factor Seq.t =
   let
-    val sa = SuffixArray.make (Byte.bytesToString input)
-    val c = nearest_smaller_values sa
-    val sc = sort_candidates_by_position sa c
+    val sa = Stage.run "suffix array" (fn () =>
+      SuffixArray.make (Byte.bytesToString input))
+    val sc = Stage.run "nearest smaller values" (fn () =>
+      sort_candidates_by_position sa (nearest_smaller_values sa))
     val input_length = Word8Vector.length input
     fun loop (i: int) (acc: factor list) : factor Seq.t =
       if i < input_length then
@@ -155,7 +156,7 @@ fun factorize_seq (input: Word8Vector.vector) : factor Seq.t =
       else
         Seq.fromList (List.rev acc)
   in
-    loop 0 []
+    Stage.run "walk" (fn () => loop 0 [])
   end
 
 fun factor_to_string (Lit b) =
