@@ -18,7 +18,7 @@ struct
   (* values -> (above, below): for every row, the nearest smaller value above it and the
    * nearest smaller value below it. One pass down and one pass up. *)
   val nearest_smaller: int Seq.t -> int Seq.t * int Seq.t =
-    nearest_smaller_value
+    nearest_smaller_values
 
   (* The fast sequential factorizer: the text -> its greedy factors. *)
   val factorize_fast: Word8Vector.vector -> factor Seq.t =

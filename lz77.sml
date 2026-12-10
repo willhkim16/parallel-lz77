@@ -90,7 +90,7 @@ fun factorize_helper (input: Word8Vector.vector) (index: int)
 fun factorize (input: Word8Vector.vector) : factor list =
   factorize_helper input 0 []
 
-fun nearest_smaller_value_helper (dir: int) (rows: int Seq.t) (rows_pos: int)
+fun nearest_smaller_values_helper (dir: int) (rows: int Seq.t) (rows_pos: int)
   (stack: int list) (result: int list) : int Seq.t =
   if rows_pos < Seq.length rows andalso rows_pos >= 0 then
     let
@@ -98,13 +98,13 @@ fun nearest_smaller_value_helper (dir: int) (rows: int Seq.t) (rows_pos: int)
     in
       case stack of
         [] =>
-          nearest_smaller_value_helper dir rows (rows_pos + dir)
+          nearest_smaller_values_helper dir rows (rows_pos + dir)
             (current_row_val :: stack) (~1 :: result)
       | top :: rest =>
           if top > current_row_val then
-            nearest_smaller_value_helper dir rows rows_pos rest result
+            nearest_smaller_values_helper dir rows rows_pos rest result
           else
-            nearest_smaller_value_helper dir rows (rows_pos + dir)
+            nearest_smaller_values_helper dir rows (rows_pos + dir)
               (current_row_val :: stack) (top :: result)
     end
   else if dir = 1 then
@@ -112,10 +112,11 @@ fun nearest_smaller_value_helper (dir: int) (rows: int Seq.t) (rows_pos: int)
   else
     Seq.fromList result
 
-fun nearest_smaller_value (rows: int Seq.t) : (int Seq.t * int Seq.t) =
+fun nearest_smaller_values (rows: int Seq.t) : (int Seq.t * int Seq.t) =
   let
-    val above = nearest_smaller_value_helper 1 rows 0 [] []
-    val below = nearest_smaller_value_helper ~1 rows (Seq.length rows - 1) [] []
+    val above = nearest_smaller_values_helper 1 rows 0 [] []
+    val below =
+      nearest_smaller_values_helper ~1 rows (Seq.length rows - 1) [] []
   in
     (above, below)
   end

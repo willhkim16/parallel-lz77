@@ -18,6 +18,6 @@ val _ = roundtrip "aaaa"
 val _ = roundtrip ""
 
 val suff_array = Seq.fromList [10, 7, 0, 3, 5, 8, 1, 4, 6, 9, 2]
-val (above, below) = nearest_smaller_value suff_array
+val (above, below) = nearest_smaller_values suff_array
 val _ = print ("above: " ^ Seq.toString Int.toString above ^ "\n")
 val _ = print ("below: " ^ Seq.toString Int.toString below ^ "\n")
