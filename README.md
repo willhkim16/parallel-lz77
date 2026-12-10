@@ -22,7 +22,8 @@ Copy (4, 7)
 
 ## Status
 
-Work in progress. There are no timings yet.
+Work in progress. The sequential factorizer is timed in [Results](#results). There are no
+parallel timings yet.
 
 | Stage | State |
 | --- | --- |
@@ -70,6 +71,28 @@ The checks are `sa`, `nsv`, `seq`, `nsv-par`, `match`, `match-blocks`, `walk`, `
 reference, small files only) or `sa` (the suffix array alone). The program decodes its
 own output and compares it with the input. With `-expect FACTORS` it also compares the
 factors with a list of expected ones. `-repeat N` sets the number of timed runs.
+
+## Results
+
+The sequential factorizer (`-impl seq`) on one processor of an AMD Ryzen 9 7900X. Each
+number is the median of 5 timed runs after 2 seconds of warm-up, in seconds. The inputs are
+the first bytes of `cit-Patents.txt` (see [`INPUTS.md`](INPUTS.md)).
+
+| Input bytes | Total | Suffix array | Nearest smaller values | Walk | Factors |
+| --- | --- | --- | --- | --- | --- |
+| 100,000 | 0.0281 | 0.0252 | 0.0024 | 0.0005 | 16,846 |
+| 1,000,000 | 0.3342 | 0.2902 | 0.0395 | 0.0047 | 144,595 |
+| 10,000,000 | 4.6289 | 3.9634 | 0.5882 | 0.0772 | 1,286,227 |
+
+The reused suffix array takes 86 to 90 percent of the time. Ten times the input costs
+about 12 times the seconds from the first row to the second and about 14 times from the
+second to the third, so the pipeline is somewhat worse than linear on these inputs.
+
+The command for one row:
+
+```
+./build/main data/cit-1mb.txt -warmup 2 -repeat 5 -expect data/cit-1mb.factors
+```
 
 ## Inputs and experiments
 
