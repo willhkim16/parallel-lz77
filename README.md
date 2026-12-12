@@ -109,7 +109,8 @@ scripts/plot.py results/times.csv --input cit-10mb.txt
 
 | Path | What it is |
 | --- | --- |
-| `lz77.sml` | the factorizer |
+| `lz77.sml` | the decoder, the brute-force reference and the sequential factorizer |
+| `lz77_par.sml` | the parallel factorizer |
 | `connect.sml` | names each stage and its type, for the checks and the timing program |
 | `main.sml` | the timing program |
 | `demo.sml` | small sample runs |

@@ -1,6 +1,6 @@
 MPL = mpl
 FLAGS = -default-type int64 -default-type word64
-SRC = lz77.sml stage.sml connect.sml suffix-array/PrefixDoubling.sml suffix-array/SuffixArray.sml
+SRC = lz77.sml lz77_par.sml stage.sml connect.sml suffix-array/PrefixDoubling.sml suffix-array/SuffixArray.sml
 CHECKS = sa nsv seq nsv-par match match-blocks walk jump sample all
 
 # the timing program: ./build/main FILE [-impl seq|par|brute|sa] [-expect FACTORS] [-repeat N]
@@ -20,7 +20,7 @@ $(addprefix check-,$(CHECKS)): build/check
 check-file: build/main
 	./build/main data/cit-100kb.txt -impl seq -expect test/cit-100kb.factors
 
-build/demo: demo.mlb demo.sml lz77.sml
+build/demo: demo.mlb demo.sml lz77.sml lz77_par.sml
 	mkdir -p build
 	$(MPL) $(FLAGS) -output build/demo demo.mlb
 

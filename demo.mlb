@@ -3,4 +3,5 @@ suffix-array/PrefixDoubling.sml
 suffix-array/SuffixArray.sml
 stage.sml
 lz77.sml
+lz77_par.sml
 demo.sml

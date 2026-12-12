@@ -3,6 +3,7 @@ suffix-array/PrefixDoubling.sml
 suffix-array/SuffixArray.sml
 stage.sml
 lz77.sml
+lz77_par.sml
 connect.sml
 test/expected.sml
 test/check.sml
