@@ -54,7 +54,7 @@ fun match_length_helper (input: Word8Vector.vector) (i: int) (j: int)
 fun match_length (input: Word8Vector.vector) (i: int) (j: int) : int =
   match_length_helper input i j 0
 
-fun best_match_helper (input: Word8Vector.vector) (i: int) (index: int)
+fun longest_match_brute_helper (input: Word8Vector.vector) (i: int) (index: int)
   (best_match_length: int) (best_match_pos: int) : (int * int) =
   let
     val new_match_length = match_length input i index
@@ -62,19 +62,19 @@ fun best_match_helper (input: Word8Vector.vector) (i: int) (index: int)
     if not (index < i) then
       (best_match_length, best_match_pos)
     else if (new_match_length > best_match_length) then
-      (best_match_helper input i (index + 1) new_match_length index)
+      (longest_match_brute_helper input i (index + 1) new_match_length index)
     else
-      (best_match_helper input i (index + 1) best_match_length best_match_pos)
+      (longest_match_brute_helper input i (index + 1) best_match_length best_match_pos)
   end
 
-fun best_match (input: Word8Vector.vector) (i: int) : (int * int) =
-  best_match_helper input i 0 0 0
+fun longest_match_brute (input: Word8Vector.vector) (i: int) : (int * int) =
+  longest_match_brute_helper input i 0 0 0
 
 fun factorize_brute_helper (input: Word8Vector.vector) (index: int)
   (factors: factor list) : factor list =
   let
     val input_length = Word8Vector.length input
-    val (len, pos) = best_match input index
+    val (len, pos) = longest_match_brute input index
   in
     if (index < input_length) then
       if len = 0 then
