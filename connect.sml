@@ -25,7 +25,7 @@ struct
 
   (* The same answers as nearest_smaller, computed without the chain. *)
   val nearest_smaller_par: int Seq.t -> int Seq.t * int Seq.t =
-    not_yet "nearest_smaller_par"
+    nearest_smaller_values_par
 
   (* The text -> (lengths, starts): for every position, the length of its longest earlier
    * match and a position where that match starts (~1 when the length is 0). *)

@@ -31,7 +31,7 @@ parallel timings yet.
 | Suffix array | reused, see [`suffix-array/`](suffix-array/README.md) |
 | Nearest smaller values, sequential | done |
 | Sequential factorizer | done |
-| Nearest smaller values, parallel | not started |
+| Nearest smaller values, parallel | done |
 | Longest earlier match, parallel | not started |
 | Parse by pointer jumping | not started |
 | Speedup measurements | not started |
