@@ -27,3 +27,32 @@ val _ = print ("above by position: " ^ Seq.toString Int.toString (Seq.map #1 by_
 val _ = print ("below by position: " ^ Seq.toString Int.toString (Seq.map #2 by_pos) ^ "\n")
 
 val _ = print_factors (Seq.toList (factorize_seq test_input))
+
+(* Print a tree of minimums with the top level first and every node centered over the
+ * rows it covers. Level 0 is the rows themselves, and padding prints as "-". *)
+fun print_min_tree (tree: int Seq.t Seq.t) : unit =
+  let
+    val inf = valOf Int.maxInt
+    fun show x = if x = inf then "-" else Int.toString x
+    val levels = List.map Seq.toList (Seq.toList tree)
+    val widest =
+      List.foldl Int.max 1 (List.map (String.size o show) (List.concat levels))
+    val cell = widest + 1
+    fun center width s =
+      let val left = (width - String.size s) div 2
+      in StringCvt.padRight #" " width (StringCvt.padLeft #" " (left + String.size s) s)
+      end
+    fun line (k, level) =
+      "level " ^ Int.toString k ^ " |"
+      ^ String.concat (List.map (center (cell * Util.pow2 k) o show) level) ^ "\n"
+    val numbered =
+      ListPair.zip (List.tabulate (List.length levels, fn k => k), levels)
+  in
+    List.app (print o line) (List.rev numbered)
+  end
+
+val tree = build_min_tree suff_array
+val _ = print_min_tree tree
+
+val (above, below) = nearest_smaller_values_par suff_array
+val _ = print ("below: " ^ Seq.toString Int.toString below ^ "\n")
