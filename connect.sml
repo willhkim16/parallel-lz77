@@ -28,9 +28,10 @@ struct
     nearest_smaller_values_par
 
   (* The text -> (lengths, starts): for every position, the length of its longest earlier
-   * match and a position where that match starts (~1 when the length is 0). *)
+   * match and a position where that match starts. The start means nothing when the
+   * length is 0. *)
   val longest_match: Word8Vector.vector -> int Seq.t * int Seq.t =
-    not_yet "longest_match"
+    longest_match_par
 
   (* The same answers, measured block by block. The block size comes first. *)
   val longest_match_blocks: int -> Word8Vector.vector -> int Seq.t * int Seq.t =

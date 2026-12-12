@@ -32,7 +32,7 @@ parallel timings yet.
 | Nearest smaller values, sequential | done |
 | Sequential factorizer | done |
 | Nearest smaller values, parallel | done |
-| Longest earlier match, parallel | not started |
+| Longest earlier match, parallel | done |
 | Parse by pointer jumping | not started |
 | Speedup measurements | not started |
 

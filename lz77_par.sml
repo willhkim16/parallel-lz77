@@ -83,3 +83,35 @@ fun nearest_smaller_values_par (rows: int Seq.t) : (int Seq.t * int Seq.t) =
   in
     (above, below)
   end
+
+fun sort_candidates_by_position_par (sa: int Seq.t) (c: int Seq.t * int Seq.t) :
+  (int * int) Seq.t =
+  let
+    val len = Seq.length sa
+    val sc: (int * int) array = ForkJoin.alloc len
+    val (above, below) = c
+  in
+    ForkJoin.parfor 5000 (0, len) (fn i =>
+      Array.update (sc, Seq.nth sa i, (Seq.nth above i, Seq.nth below i)));
+    ArraySlice.full sc
+  end
+
+fun longest_match_par (input: Word8Vector.vector) : (int Seq.t * int Seq.t) =
+  let
+    val sa = SuffixArray.make (Byte.bytesToString input)
+    val c = nearest_smaller_values_par sa
+    val sc = sort_candidates_by_position_par sa c
+    fun longest_match_at (i: int) : (int * int) =
+      let
+        val (a, b) = Seq.nth sc i
+        val a_length = if a >= 0 then match_length input i a else 0
+        val b_length = if b >= 0 then match_length input i b else 0
+        val (length, pos) =
+          if a_length > b_length then (a_length, a) else (b_length, b)
+      in
+        (length, pos)
+      end
+    val pairs = Seq.tabulate longest_match_at (Seq.length sa)
+  in
+    (Seq.map #1 pairs, Seq.map #2 pairs)
+  end
