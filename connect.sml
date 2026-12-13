@@ -39,7 +39,7 @@ struct
 
   (* (text, lengths, starts) -> the greedy factors, by walking from position 0. *)
   val parse_walk: Word8Vector.vector * int Seq.t * int Seq.t -> factor Seq.t =
-    not_yet "parse_walk"
+    fn (text, lengths, starts) => parse_walk text (lengths, starts)
 
   (* The same factors, by pointer jumping. *)
   val parse_jump: Word8Vector.vector * int Seq.t * int Seq.t -> factor Seq.t =

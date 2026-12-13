@@ -181,3 +181,26 @@ fun longest_match_blocks_par (block_size: int) (input: Word8Vector.vector) :
   in
     longest_match_blocks_from_candidates block_size input sc
   end
+
+
+fun parse_walk (input: Word8Vector.vector)
+  ((lengths, starts): int Seq.t * int Seq.t) : factor Seq.t =
+  let
+    val input_length = Word8Vector.length input
+    fun loop (i: int) (acc: factor list) : factor Seq.t =
+      if i = input_length then
+        Seq.fromList (List.rev acc)
+      else
+        let
+          val factor_length = (Seq.nth lengths i)
+          val factor_start = (Seq.nth starts i)
+        in
+          if factor_length = 0 then
+            loop (i + 1) (Lit (Word8Vector.sub (input, i)) :: acc)
+          else
+            loop (i + factor_length)
+              (Copy (factor_length, i - factor_start) :: acc)
+        end
+  in
+    loop 0 []
+  end
