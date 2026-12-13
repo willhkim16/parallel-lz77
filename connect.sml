@@ -35,7 +35,7 @@ struct
 
   (* The same answers, measured block by block. The block size comes first. *)
   val longest_match_blocks: int -> Word8Vector.vector -> int Seq.t * int Seq.t =
-    not_yet "longest_match_blocks"
+    longest_match_blocks_par
 
   (* (text, lengths, starts) -> the greedy factors, by walking from position 0. *)
   val parse_walk: Word8Vector.vector * int Seq.t * int Seq.t -> factor Seq.t =
