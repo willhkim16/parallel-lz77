@@ -52,6 +52,5 @@ struct
                   -> factor Seq.t = not_yet "parse_sample"
 
   (* The whole parallel factorizer, for build/main -impl par. *)
-  val factorize_par: Word8Vector.vector -> factor Seq.t =
-    not_yet "factorize_par"
+  val factorize_par: Word8Vector.vector -> factor Seq.t = factorize_par
 end

@@ -204,3 +204,17 @@ fun parse_walk (input: Word8Vector.vector)
   in
     loop 0 []
   end
+
+
+fun factorize_par (input: Word8Vector.vector) : factor Seq.t =
+  let
+    val sa = Stage.run "suffix array" (fn () =>
+      SuffixArray.make (Byte.bytesToString input))
+    val sc = Stage.run "nearest smaller values" (fn () =>
+      sort_candidates_by_position_par sa (nearest_smaller_values_par sa))
+    val block_size = 5000
+    val (lengths, starts) = Stage.run "longest match" (fn () =>
+      (longest_match_blocks_from_candidates block_size input sc))
+  in
+    Stage.run "walk" (fn () => parse_walk input (lengths, starts))
+  end
