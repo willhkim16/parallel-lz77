@@ -121,13 +121,10 @@ fun match_length_from (input: Word8Vector.vector) (i: int) (j: int) (count: int)
   int =
   match_length_helper input (i + count) (j + count) count
 
-fun longest_match_blocks_par (block_size: int) (input: Word8Vector.vector) :
-  (int Seq.t * int Seq.t) =
+fun longest_match_blocks_from_candidates (block_size: int)
+  (input: Word8Vector.vector) (sc: (int * int) Seq.t) : (int Seq.t * int Seq.t) =
   let
-    val sa = SuffixArray.make (Byte.bytesToString input)
-    val sa_length = Seq.length sa
-    val c = nearest_smaller_values_par sa
-    val sc = sort_candidates_by_position_par sa c
+    val input_length = Word8Vector.length input
 
     fun longest_match_step (i: int) (prev_a_length: int) (prev_b_length: int) :
       (int * int) * (int * int) =
@@ -145,8 +142,8 @@ fun longest_match_blocks_par (block_size: int) (input: Word8Vector.vector) :
         ((length, pos), (a_length, b_length))
       end
 
-    val lengths: int array = ForkJoin.alloc sa_length
-    val starts: int array = ForkJoin.alloc sa_length
+    val lengths: int array = ForkJoin.alloc input_length
+    val starts: int array = ForkJoin.alloc input_length
 
     fun longest_match_block (i: int) (hi: int) (prev_longest_pair: int * int) :
       unit =
@@ -163,14 +160,24 @@ fun longest_match_blocks_par (block_size: int) (input: Word8Vector.vector) :
           longest_match_block (i + 1) hi longest_pair
         end
 
-    val num_blocks = (sa_length + block_size - 1) div block_size
+    val num_blocks = (input_length + block_size - 1) div block_size
   in
     ForkJoin.parfor 1 (0, num_blocks) (fn i =>
       let
         val lo = i * block_size
-        val hi = Int.min (lo + block_size, sa_length)
+        val hi = Int.min (lo + block_size, input_length)
       in
         longest_match_block lo hi (0, 0)
       end);
     (ArraySlice.full lengths, ArraySlice.full starts)
+  end
+
+fun longest_match_blocks_par (block_size: int) (input: Word8Vector.vector) :
+  (int Seq.t * int Seq.t) =
+  let
+    val sa = SuffixArray.make (Byte.bytesToString input)
+    val c = nearest_smaller_values_par sa
+    val sc = sort_candidates_by_position_par sa c
+  in
+    longest_match_blocks_from_candidates block_size input sc
   end
