@@ -373,4 +373,6 @@ fun factorize_par_with (parse_name: string)
   end
 
 fun factorize_par (input: Word8Vector.vector) : factor Seq.t =
-  factorize_par_with "walk" parse_walk input
+  let val sample_spacing = 1000
+  in factorize_par_with "sample" (parse_sample sample_spacing) input
+  end
