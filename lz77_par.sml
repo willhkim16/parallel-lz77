@@ -206,10 +206,9 @@ fun parse_walk (input: Word8Vector.vector)
   end
 
 
-fun parse_jump (input: Word8Vector.vector)
-  ((lengths, starts): int Seq.t * int Seq.t) : factor Seq.t =
+fun factor_pointers (lengths: int Seq.t) : int Seq.t =
   let
-    val input_length = Word8Vector.length input
+    val input_length = Seq.length lengths
     fun init_pointer (i: int) : int =
       if i < input_length then
         let
@@ -220,19 +219,25 @@ fun parse_jump (input: Word8Vector.vector)
         end
       else
         input_length
-    val pointers = Seq.tabulate init_pointer (input_length + 1)
+  in
+    Seq.tabulate init_pointer (input_length + 1)
+  end
 
-    val marks = (Seq.tabulate (fn i => if i = 0 then 1 else 0) input_length)
+fun jump_marks (pointers: int Seq.t) : int Seq.t =
+  let
+    val num_marks = Seq.length pointers - 1
+
+    val marks = (Seq.tabulate (fn i => if i = 0 then 1 else 0) num_marks)
 
     fun jump_round ((current_marks, current_pointers): int Seq.t * int Seq.t) :
       int Seq.t * int Seq.t =
       let
         fun get_new_pointer (i: int) : int =
           Seq.nth current_pointers (Seq.nth current_pointers i)
-        val new_pointers = Seq.tabulate get_new_pointer (input_length + 1)
+        val new_pointers = Seq.tabulate get_new_pointer (num_marks + 1)
 
-        val new_marks = ForkJoin.alloc input_length
-        val _ = ForkJoin.parfor 5000 (0, input_length) (fn i =>
+        val new_marks = ForkJoin.alloc num_marks
+        val _ = ForkJoin.parfor 5000 (0, num_marks) (fn i =>
           Array.update (new_marks, i, (Seq.nth current_marks i)))
 
         fun update_mark (i: int) : unit =
@@ -240,25 +245,30 @@ fun parse_jump (input: Word8Vector.vector)
             val m = Seq.nth current_marks i
             val p = Seq.nth current_pointers i
           in
-            if m = 1 andalso p < input_length then
-              Array.update (new_marks, p, 1)
-            else
-              ()
+            if m = 1 andalso p < num_marks then Array.update (new_marks, p, 1)
+            else ()
           end
-        val _ = ForkJoin.parfor 5000 (0, input_length) update_mark
+        val _ = ForkJoin.parfor 5000 (0, num_marks) update_mark
       in
         (ArraySlice.full new_marks, new_pointers)
       end
 
     fun run_rounds ((current_marks, current_pointers): int Seq.t * int Seq.t) :
       int Seq.t =
-      if (Seq.nth current_pointers 0) = input_length then current_marks
+      if (Seq.nth current_pointers 0) = num_marks then current_marks
       else run_rounds (jump_round (current_marks, current_pointers))
+  in
+    run_rounds (marks, pointers)
+  end
 
-    val final_marks = run_rounds (marks, pointers)
+fun factors_from_marks (input: Word8Vector.vector)
+  ((lengths, starts): int Seq.t * int Seq.t) (final_marks: int Seq.t) :
+  factor Seq.t =
+  let
+    val input_length = Word8Vector.length input
 
-    val (slots_prefix_sum, total) = Seq.scan op+ 0 final_marks
-    val factor_starts = ForkJoin.alloc total
+    val (slots_prefix_sum, num_factors) = Seq.scan op+ 0 final_marks
+    val factor_starts = ForkJoin.alloc num_factors
     fun write_start (i: int) : unit =
       let
         val m = Seq.nth final_marks i
@@ -282,6 +292,16 @@ fun parse_jump (input: Word8Vector.vector)
   in
     Seq.map factor_at factor_starts
   end
+
+fun parse_jump (input: Word8Vector.vector)
+  ((lengths, starts): int Seq.t * int Seq.t) : factor Seq.t =
+  let
+    val pointers = factor_pointers lengths
+    val final_marks = jump_marks pointers
+  in
+    factors_from_marks input (lengths, starts) final_marks
+  end
+
 
 fun factorize_par (input: Word8Vector.vector) : factor Seq.t =
   let
