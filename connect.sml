@@ -49,7 +49,8 @@ struct
   val
     parse_sample: int
                   -> Word8Vector.vector * int Seq.t * int Seq.t
-                  -> factor Seq.t = not_yet "parse_sample"
+                  -> factor Seq.t = fn spacing => fn (text, lengths, starts) =>
+                    parse_sample spacing text (lengths, starts)
 
   (* The whole parallel factorizer, for build/main -impl par. *)
   val factorize_par: Word8Vector.vector -> factor Seq.t = factorize_par

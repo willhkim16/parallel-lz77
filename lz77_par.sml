@@ -303,6 +303,60 @@ fun parse_jump (input: Word8Vector.vector)
   end
 
 
+fun parse_sample (sample_spacing: int) (input: Word8Vector.vector)
+  ((lengths, starts): int Seq.t * int Seq.t) : factor Seq.t =
+  let
+    val input_length = Word8Vector.length input
+    val pointers = factor_pointers lengths
+    val num_samples = (input_length + sample_spacing - 1) div sample_spacing
+    fun walk_to_sample (j: int) : int =
+      if j = input_length orelse (j mod sample_spacing) = 0 then j
+      else walk_to_sample (Seq.nth pointers j)
+
+    fun long_pointer_of (s: int) : int =
+      if s = num_samples then
+        num_samples
+      else
+        let
+          val pos = s * sample_spacing
+          val landing_pos = walk_to_sample (Seq.nth pointers pos)
+          val landing_sample =
+            if landing_pos = input_length then num_samples
+            else landing_pos div sample_spacing
+        in
+          landing_sample
+        end
+
+    val long_pointers = Seq.tabulate long_pointer_of (num_samples + 1)
+
+
+    val sample_marks = jump_marks long_pointers
+
+    val position_marks = SeqBasis.tabulate 5000 (0, input_length) (fn _ => 0)
+
+    fun mark_to_sample (i: int) : unit =
+      if i = input_length orelse (i mod sample_spacing) = 0 then
+        ()
+      else
+        ( Array.update (position_marks, i, 1)
+        ; mark_to_sample (Seq.nth pointers i)
+        )
+
+    fun fill_from_sample (s: int) : unit =
+      if (Seq.nth sample_marks s) = 1 then
+        ( Array.update (position_marks, s * sample_spacing, 1)
+        ; mark_to_sample (Seq.nth pointers (s * sample_spacing))
+        )
+      else
+        ()
+
+    val _ = ForkJoin.parfor 100 (0, num_samples) fill_from_sample
+
+    val position_marks = ArraySlice.full position_marks
+  in
+    factors_from_marks input (lengths, starts) position_marks
+  end
+
 fun factorize_par (input: Word8Vector.vector) : factor Seq.t =
   let
     val sa = Stage.run "suffix array" (fn () =>
