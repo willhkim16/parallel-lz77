@@ -43,7 +43,7 @@ struct
 
   (* The same factors, by pointer jumping. *)
   val parse_jump: Word8Vector.vector * int Seq.t * int Seq.t -> factor Seq.t =
-    not_yet "parse_jump"
+    fn (text, lengths, starts) => parse_jump text (lengths, starts)
 
   (* The same factors, by pointer jumping over samples. The sample spacing comes first. *)
   val
