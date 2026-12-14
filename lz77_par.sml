@@ -357,7 +357,7 @@ fun parse_sample (sample_spacing: int) (input: Word8Vector.vector)
     factors_from_marks input (lengths, starts) position_marks
   end
 
-fun factorize_par_with (parse_name: string)
+fun factorize_par_with (block_size: int) (parse_name: string)
   (parse: Word8Vector.vector -> int Seq.t * int Seq.t -> factor Seq.t)
   (input: Word8Vector.vector) : factor Seq.t =
   let
@@ -365,7 +365,6 @@ fun factorize_par_with (parse_name: string)
       SuffixArray.make (Byte.bytesToString input))
     val sc = Stage.run "nearest smaller values" (fn () =>
       sort_candidates_by_position_par sa (nearest_smaller_values_par sa))
-    val block_size = 5000
     val (lengths, starts) = Stage.run "longest match" (fn () =>
       (longest_match_blocks_from_candidates block_size input sc))
   in
@@ -373,6 +372,9 @@ fun factorize_par_with (parse_name: string)
   end
 
 fun factorize_par (input: Word8Vector.vector) : factor Seq.t =
-  let val sample_spacing = 1000
-  in factorize_par_with "sample" (parse_sample sample_spacing) input
+  let
+    val block_size = 5000
+    val sample_spacing = 1000
+  in
+    factorize_par_with block_size "sample" (parse_sample sample_spacing) input
   end

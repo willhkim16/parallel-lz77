@@ -7,7 +7,9 @@
  *          parallel one), brute (the brute-force reference; small files only), or sa (the reused
  *          suffix array alone: it is timed and checked, and nothing is factorized).
  *          par-walk, par-jump and par-sample-K (K is the sample spacing, for example
- *          par-sample-256) are the parallel one with that parse as its last stage.
+ *          par-sample-256) are the parallel one with that parse as its last stage. Any of
+ *          those three can end in +bN to set the block size of the longest match stage,
+ *          for example par-walk+b20000; without it the block size is 5000.
  * -expect  a file with one "start length" line per factor (length 0 = a literal); the output
  *          must have the same factors in the same order
  *
@@ -26,14 +28,25 @@ val path =
 val impl = CommandLineArgs.parseString "impl" "seq"
 val expect = CommandLineArgs.parseString "expect" ""
 
+(* par-walk+b20000 -> ("par-walk", 20000) *)
+val (program, block_size) =
+  case String.fields (fn c => c = #"+") impl of
+    [name, option] =>
+      (case (String.isPrefix "b" option, Int.fromString (String.extract (option, 1, NONE))) of
+         (true, SOME b) =>
+           if b >= 1 andalso String.isPrefix "par-" name then (name, b)
+           else stop ("-impl " ^ impl ^ ": +bN needs N of at least 1, on a par-... program")
+       | _ => stop ("-impl " ^ impl ^ ": expected +bN after the program, for example +b20000"))
+  | _ => (impl, 5000)
+
 val factorize_with: Word8Vector.vector -> factor Seq.t =
-  case impl of
+  case program of
     "seq" => Connect.factorize_seq
   | "par" => Connect.factorize_par
   | "brute" => (fn v => Seq.fromList (factorize_brute v))
   | "sa" => (fn _ => Seq.empty ())
-  | "par-walk" => Connect.factorize_par_with "walk" Connect.parse_walk
-  | "par-jump" => Connect.factorize_par_with "jump" Connect.parse_jump
+  | "par-walk" => Connect.factorize_par_with block_size "walk" Connect.parse_walk
+  | "par-jump" => Connect.factorize_par_with block_size "jump" Connect.parse_jump
   | other =>
       let
         val prefix = "par-sample-"
@@ -45,7 +58,8 @@ val factorize_with: Word8Vector.vector -> factor Seq.t =
       in
         case spacing of
           SOME k =>
-            if k >= 1 then Connect.factorize_par_with "sample" (Connect.parse_sample k)
+            if k >= 1 then
+              Connect.factorize_par_with block_size "sample" (Connect.parse_sample k)
             else stop ("-impl " ^ other ^ ": the spacing must be at least 1")
         | NONE =>
             stop ("-impl " ^ other

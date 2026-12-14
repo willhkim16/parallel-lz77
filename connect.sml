@@ -55,15 +55,17 @@ struct
   (* The whole parallel factorizer, for build/main -impl par. *)
   val factorize_par: Word8Vector.vector -> factor Seq.t = factorize_par
 
-  (* The parallel factorizer with its last stage chosen by the caller, for build/main
-   * -impl par-walk, par-jump and par-sample-K. The name is what the timing output calls
-   * that stage; the parse is one of the three above. *)
+  (* The parallel factorizer with its tunable parts chosen by the caller, for build/main
+   * -impl par-walk, par-jump and par-sample-K. First the block size of the longest match
+   * stage, then the name the timing output gives the last stage, then the parse to run
+   * there: one of the three above. *)
   val
-    factorize_par_with: string
+    factorize_par_with: int
+                        -> string
                         -> (Word8Vector.vector * int Seq.t * int Seq.t -> factor Seq.t)
                         -> Word8Vector.vector
                         -> factor Seq.t =
-    fn name => fn parse =>
-      factorize_par_with name (fn text => fn (lengths, starts) =>
+    fn block_size => fn name => fn parse =>
+      factorize_par_with block_size name (fn text => fn (lengths, starts) =>
         parse (text, lengths, starts))
 end
