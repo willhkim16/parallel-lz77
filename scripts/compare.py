@@ -4,6 +4,7 @@
     scripts/compare.py results/times.csv --input cit-10mb.txt
     scripts/compare.py results/times.csv --input cit-10mb.txt --what total
     scripts/compare.py ... --impls "par-walk par-sample-256" -o plot.png
+    scripts/compare.py ... --log-y         (a log scale for seconds, when the times span decades)
 
 Each line is one program from the table's impl column (par-walk, par-jump, par-sample-256, ...)
 and each point is its median time in seconds at P processors. By default the time is that of
@@ -30,6 +31,7 @@ def main():
     ap.add_argument("--what", default="parse", help='"parse" (default), "total", or a stage name')
     ap.add_argument("--impls", help="which programs, in order; default every par-... in the table")
     ap.add_argument("--log", help="which log's runs to plot, when the table holds more than one")
+    ap.add_argument("--log-y", dest="logy", action="store_true", help="draw seconds on a log scale")
     ap.add_argument("-o", "--out")
     a = ap.parse_args()
 
@@ -80,19 +82,32 @@ def main():
         ax.plot(xs, ys, color=SERIES[k], linewidth=2, marker=MARKERS[k], markersize=7, markeredgecolor="white",
                 markeredgewidth=1.5, solid_capstyle="round", solid_joinstyle="round", label=i, zorder=3)
         ends.append([ys[-1], i, f"{ys[-1]:.3f} s"])
-    ax.set_ylim(bottom=0)
     # value labels at the line ends, nudged apart so they never sit on each other
-    span = ax.get_ylim()[1] - ax.get_ylim()[0]
     ends.sort()
     at = None
-    for e in ends:
-        at = e[0] if at is None else max(e[0], at + 0.055 * span)
-        e.append(at)
+    if a.logy:
+        ax.set_yscale("log")
+        lo, hi = ax.get_ylim()
+        step = (hi / lo) ** 0.055
+        for e in ends:
+            at = e[0] if at is None else max(e[0], at * step)
+            e.append(at)
+    else:
+        ax.set_ylim(bottom=0)
+        span = ax.get_ylim()[1] - ax.get_ylim()[0]
+        for e in ends:
+            at = e[0] if at is None else max(e[0], at + 0.055 * span)
+            e.append(at)
     for _, i, label, at in ends:
         ax.annotate(f"{i}  {label}", (top, at), xytext=(8, 0), textcoords="offset points", va="center", color=TEXT, fontsize=9)
     ax.set_xticks(procs)
     ax.set_xlabel("processors", color=TEXT)
-    ax.set_ylabel("seconds", color=TEXT)
+    ax.set_ylabel("seconds (log scale)" if a.logy else "seconds", color=TEXT)
+    if a.logy:
+        from matplotlib.ticker import FuncFormatter
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        # between the powers of ten, label only 2 and 5
+        ax.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: f"{v:g}" if f"{v:e}"[0] in "25" else ""))
     ax.set_title(title, color=TEXT, fontsize=10, loc="left")
     ax.grid(True, color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
@@ -100,11 +115,11 @@ def main():
         ax.spines[s].set_visible(False)
     for s in ("left", "bottom"):
         ax.spines[s].set_color(GRID)
-    ax.tick_params(colors=MUTED, labelsize=9)
+    ax.tick_params(which="both", colors=MUTED, labelsize=9)
     ax.set_xlim(0, top * 1.02)
     if len(impls) > 1:
         ax.legend(frameon=False, fontsize=9, loc="upper right", labelcolor=TEXT)
-    fig.subplots_adjust(left=0.09, right=0.66)
+    fig.subplots_adjust(left=0.1, right=0.66)
     out = a.out or f"results/compare-{a.what.replace(' ', '-')}-{a.input}.png"
     fig.savefig(out)
     print("wrote", out)
