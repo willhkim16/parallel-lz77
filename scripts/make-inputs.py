@@ -2,7 +2,7 @@
 """Build the input files under data/ and record where each one came from in INPUTS.md.
 
     scripts/make-inputs.py                      the five sweep inputs, 10 MB each
-    scripts/make-inputs.py --cit PATH           also the 100 KB, 1 MB and 10 MB prefixes of PATH
+    scripts/make-inputs.py --cit PATH           also the 100 KB, 1 MB, 10 MB and 100 MB prefixes of PATH
                                                 (cit-Patents.txt from the SNAP collection)
 
 Sweep inputs:
@@ -76,7 +76,7 @@ def pcm_of(wav):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--cit", help="path to cit-Patents.txt (SNAP); makes the three prefixes")
+    ap.add_argument("--cit", help="path to cit-Patents.txt (SNAP); makes the four prefixes")
     args = ap.parse_args()
     os.makedirs(DL, exist_ok=True)
     rows = []
@@ -84,8 +84,8 @@ def main():
     if args.cit:
         print("prefixes of", os.path.basename(args.cit))
         with open(args.cit, "rb") as f:
-            head = f.read(SIZE)
-        for label, n in (("100kb", 100_000), ("1mb", 1_000_000), ("10mb", 10_000_000)):
+            head = f.read(100_000_000)
+        for label, n in (("100kb", 100_000), ("1mb", 1_000_000), ("10mb", 10_000_000), ("100mb", 100_000_000)):
             write(f"cit-{label}.txt", head[:n], "SNAP: https://snap.stanford.edu/data/cit-Patents.html",
                   f"the first {n:,} bytes of cit-Patents.txt", rows)
 
