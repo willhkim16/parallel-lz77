@@ -357,7 +357,9 @@ fun parse_sample (sample_spacing: int) (input: Word8Vector.vector)
     factors_from_marks input (lengths, starts) position_marks
   end
 
-fun factorize_par (input: Word8Vector.vector) : factor Seq.t =
+fun factorize_par_with (parse_name: string)
+  (parse: Word8Vector.vector -> int Seq.t * int Seq.t -> factor Seq.t)
+  (input: Word8Vector.vector) : factor Seq.t =
   let
     val sa = Stage.run "suffix array" (fn () =>
       SuffixArray.make (Byte.bytesToString input))
@@ -367,5 +369,8 @@ fun factorize_par (input: Word8Vector.vector) : factor Seq.t =
     val (lengths, starts) = Stage.run "longest match" (fn () =>
       (longest_match_blocks_from_candidates block_size input sc))
   in
-    Stage.run "walk" (fn () => parse_walk input (lengths, starts))
+    Stage.run parse_name (fn () => parse input (lengths, starts))
   end
+
+fun factorize_par (input: Word8Vector.vector) : factor Seq.t =
+  factorize_par_with "walk" parse_walk input

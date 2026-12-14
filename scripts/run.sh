@@ -5,7 +5,8 @@
 #   scripts/run.sh [options] FILE...
 #     -p "1 8 32 64"   processor counts for the parallel factorizer
 #     -i "seq par"     which programs (see build/main): seq and brute run on 1 processor only;
-#                      par and sa (the suffix array alone) run at every processor count
+#                      par, par-walk, par-jump, par-sample-K and sa (the suffix array alone)
+#                      run at every processor count
 #     -r 5             timed runs of each
 #     -w 0             seconds of warm-up runs before the timed ones
 #     -n "grain 1000"  a label for this run (what you changed); it travels with every number
@@ -18,11 +19,11 @@ PROCS="1 8 32 64"; IMPLS="seq par"; REPEAT=5; WARMUP=0; MAXLOAD=2; FORCE=0; LABE
 while getopts "p:i:r:w:l:n:fh" o; do
   case "$o" in
     p) PROCS="$OPTARG" ;; i) IMPLS="$OPTARG" ;; r) REPEAT="$OPTARG" ;; w) WARMUP="$OPTARG" ;;
-    l) MAXLOAD="$OPTARG" ;; n) LABEL="$OPTARG" ;; f) FORCE=1 ;; *) sed -n 2,14p "$0"; exit 2 ;;
+    l) MAXLOAD="$OPTARG" ;; n) LABEL="$OPTARG" ;; f) FORCE=1 ;; *) sed -n 2,15p "$0"; exit 2 ;;
   esac
 done
 shift $((OPTIND - 1))
-[ $# -ge 1 ] || { sed -n 2,14p "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n 2,15p "$0"; exit 2; }
 for f in "$@"; do [ -r "$f" ] || { echo "cannot read $f" >&2; exit 2; }; done
 
 load=$(cut -d' ' -f1 /proc/loadavg)
@@ -47,7 +48,7 @@ out="results/$(date +%Y%m%d-%H%M%S)-$(hostname -s).log"
 
 for f in "$@"; do
   for impl in $IMPLS; do
-    case "$impl" in par|sa) ps="$PROCS" ;; *) ps=1 ;; esac
+    case "$impl" in par|par-*|sa) ps="$PROCS" ;; *) ps=1 ;; esac
     for p in $ps; do
       echo "run: $f  impl=$impl  procs=$p"
       echo "### file=$f impl=$impl procs=$p" >> "$out"

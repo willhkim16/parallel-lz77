@@ -1,11 +1,13 @@
 (* build/main: factorize one file, check the result, and print lines the timing scripts read.
  *
- *   ./build/main FILE [-impl seq|par|brute|sa] [-expect FACTORS] [-repeat N] [-warmup SECONDS]
+ *   ./build/main FILE [-impl IMPL] [-expect FACTORS] [-repeat N] [-warmup SECONDS]
  *   ./build/main @mpl procs 8 -- FILE -impl par        (the processor count goes before --)
  *
  * -impl    which factorizer from connect.sml: seq (the sequential one, the default), par (the
  *          parallel one), brute (the brute-force reference; small files only), or sa (the reused
- *          suffix array alone: it is timed and checked, and nothing is factorized)
+ *          suffix array alone: it is timed and checked, and nothing is factorized).
+ *          par-walk, par-jump and par-sample-K (K is the sample spacing, for example
+ *          par-sample-256) are the parallel one with that parse as its last stage.
  * -expect  a file with one "start length" line per factor (length 0 = a literal); the output
  *          must have the same factors in the same order
  *
@@ -19,7 +21,7 @@ fun stop s = (say s; OS.Process.exit OS.Process.failure)
 val path =
   case CommandLineArgs.positional () of
     [p] => p
-  | _ => stop "usage: build/main FILE [-impl seq|par|brute|sa] [-expect FACTORS] [-repeat N]"
+  | _ => stop "usage: build/main FILE [-impl IMPL] [-expect FACTORS] [-repeat N]"
 
 val impl = CommandLineArgs.parseString "impl" "seq"
 val expect = CommandLineArgs.parseString "expect" ""
@@ -30,7 +32,25 @@ val factorize_with: Word8Vector.vector -> factor Seq.t =
   | "par" => Connect.factorize_par
   | "brute" => (fn v => Seq.fromList (factorize_brute v))
   | "sa" => (fn _ => Seq.empty ())
-  | other => stop ("-impl " ^ other ^ ": expected seq, par, brute or sa")
+  | "par-walk" => Connect.factorize_par_with "walk" Connect.parse_walk
+  | "par-jump" => Connect.factorize_par_with "jump" Connect.parse_jump
+  | other =>
+      let
+        val prefix = "par-sample-"
+        val spacing =
+          if String.isPrefix prefix other then
+            Int.fromString (String.extract (other, size prefix, NONE))
+          else
+            NONE
+      in
+        case spacing of
+          SOME k =>
+            if k >= 1 then Connect.factorize_par_with "sample" (Connect.parse_sample k)
+            else stop ("-impl " ^ other ^ ": the spacing must be at least 1")
+        | NONE =>
+            stop ("-impl " ^ other
+                  ^ ": expected seq, par, par-walk, par-jump, par-sample-K, brute or sa")
+      end
 
 val bytes = ReadFile.contentsBinSeq path
 val n = Seq.length bytes
