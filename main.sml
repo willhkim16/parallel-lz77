@@ -9,7 +9,7 @@
  *          par-walk, par-jump and par-sample-K (K is the sample spacing, for example
  *          par-sample-256) are the parallel one with that parse as its last stage. Any of
  *          those three can end in +bN to set the block size of the longest match stage,
- *          for example par-walk+b20000; without it the block size is 5000.
+ *          for example par-walk+b5000; without it the block size is 25000.
  * -expect  a file with one "start length" line per factor (length 0 = a literal); the output
  *          must have the same factors in the same order
  *
@@ -37,7 +37,7 @@ val (program, block_size) =
            if b >= 1 andalso String.isPrefix "par-" name then (name, b)
            else stop ("-impl " ^ impl ^ ": +bN needs N of at least 1, on a par-... program")
        | _ => stop ("-impl " ^ impl ^ ": expected +bN after the program, for example +b20000"))
-  | _ => (impl, 5000)
+  | _ => (impl, 25000)
 
 val factorize_with: Word8Vector.vector -> factor Seq.t =
   case program of
