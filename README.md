@@ -3,8 +3,8 @@
 Parallel LZ77 factorization in [MaPLe](https://github.com/MPLLang/mpl), after Shun and Zhao,
 "Practical Parallel Lempel-Ziv Factorization" (DCC 2013).
 
-On 64 cores it factorizes 10 MB of text in 1.1 s, 15.7 times faster than a sequential version
-of the same pipeline.
+On 64 cores it factorizes 10 MB of text in about 1.1 s, about 15 times faster than a sequential
+version of the same pipeline.
 
 ![Speedup against the sequential baseline, 1 to 64 cores](docs/speedup.png)
 
@@ -45,12 +45,14 @@ Seconds, median of 5 runs.
 
 | | `-impl` | 1 core | 64 cores | speedup |
 | --- | --- | --- | --- | --- |
-| sequential baseline | `seq` | 17.28 | | |
-| parallel, sequential walk | `par-walk` | 22.74 | 1.24 | 13.9× |
-| parallel, pointer jumping | `par-jump` | 30.22 | 1.47 | 11.7× |
-| parallel, jumping over samples | `par-sample-256` | 23.80 | 1.10 | 15.7× |
+| sequential baseline | `seq` | 16.57 | | |
+| parallel, sequential walk | `par-walk` | 21.86 | 1.24 | 13.4× |
+| parallel, pointer jumping | `par-jump` | 28.88 | 1.44 | 11.5× |
+| parallel, jumping over samples (the default) | `par` | 23.11 | 1.09 | 15.2× |
 
-The suffix array is about two thirds of the 64-core run.
+The suffix array is about two thirds of the 64-core run. Times on this machine move by a few
+percent from one sitting to the next: fifteen minutes earlier the same `par` took 1.01 s, which
+is 16.5×.
 
 ![Seconds in each stage on 64 cores](docs/stages.png)
 
@@ -58,9 +60,9 @@ To reproduce, with `cit-Patents.txt` downloaded from SNAP:
 
 ```
 scripts/make-inputs.py --cit cit-Patents.txt      # build the inputs under data/
-scripts/run.sh -i "seq par-walk par-jump par-sample-256" data/cit-10mb.txt
-scripts/collect.py                                # newest log -> results/times.csv
-scripts/plot.py results/times.csv --input cit-10mb.txt --impl par-sample-256
+scripts/run.sh -i "seq par par-walk par-jump" data/cit-10mb.txt
+scripts/collect.py                                # the table, and a bar of each run's stages
+scripts/plot.py results/times.csv --input cit-10mb.txt
 ```
 
 ## Tests
