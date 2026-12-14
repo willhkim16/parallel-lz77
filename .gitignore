@@ -2,3 +2,4 @@ build/
 lib/
 data/
 results/
+__pycache__/
