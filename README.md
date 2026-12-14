@@ -121,9 +121,9 @@ scripts/plot.py results/times.csv --input cit-10mb.txt
 
 ## Reused code
 
-`suffix-array/PrefixDoubling.sml` is from
-[Parallel ML Bench](https://github.com/MPLLang/parallel-ml-bench) by Lawrence Wang, under
-the MIT license. What was changed, and why, is in
+`suffix-array/PrefixDoubling.sml` is the prefix-doubling suffix array by Lawrence Wang,
+from [Parallel ML Bench](https://github.com/MPLLang/parallel-ml-bench), the MaPLe
+developers' benchmark suite. It is under the MIT license. What was changed, and why, is in
 [`suffix-array/README.md`](suffix-array/README.md).
 
 ## License

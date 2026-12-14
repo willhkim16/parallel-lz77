@@ -1,6 +1,6 @@
 # Suffix array (reused)
 
-`PrefixDoubling.sml` is the prefix-doubling suffix array from Parallel ML Bench, by Lawrence Wang:
+`PrefixDoubling.sml` is the prefix-doubling suffix array by Lawrence Wang, from Parallel ML Bench:
 <https://github.com/MPLLang/parallel-ml-bench>, file `mpl/bench/suffix-array/PrefixDoubling.sml`,
 commit `342bfd3` (2025-12-08). MIT license, copied here as `LICENSE`.
 
