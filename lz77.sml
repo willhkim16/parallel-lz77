@@ -156,7 +156,7 @@ fun factorize_seq (input: Word8Vector.vector) : factor Seq.t =
       else
         Seq.fromList (List.rev acc)
   in
-    Stage.run "walk" (fn () => loop 0 [])
+    Stage.run "match and parse" (fn () => loop 0 [])
   end
 
 fun factor_to_string (Lit b) =
