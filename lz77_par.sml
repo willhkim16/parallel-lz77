@@ -21,11 +21,11 @@ fun build_min_tree_helper (current_level: int Seq.t) (acc: int Seq.t Seq.t) :
 
 fun build_min_tree (rows: int Seq.t) : int Seq.t Seq.t =
   let
-    val rlen = Seq.length rows
-    val padded_length = Util.boundPow2 rlen
+    val num_rows = Seq.length rows
+    val padded_length = Util.boundPow2 num_rows
     val current_level =
       Seq.tabulate
-        (fn i => if i < rlen then Seq.nth rows i else valOf Int.maxInt)
+        (fn i => if i < num_rows then Seq.nth rows i else valOf Int.maxInt)
         padded_length
   in
     build_min_tree_helper current_level (Seq.singleton current_level)
@@ -77,9 +77,9 @@ fun nearest_smaller_values_par (rows: int Seq.t) : (int Seq.t * int Seq.t) =
     fun search_left (i: int) : int =
       up_l (Seq.nth rows i) 0 i
 
-    val rows_n = Seq.length rows
-    val below = Seq.tabulate search_right rows_n
-    val above = Seq.tabulate search_left rows_n
+    val num_rows = Seq.length rows
+    val below = Seq.tabulate search_right num_rows
+    val above = Seq.tabulate search_left num_rows
   in
     (above, below)
   end
@@ -87,11 +87,11 @@ fun nearest_smaller_values_par (rows: int Seq.t) : (int Seq.t * int Seq.t) =
 fun sort_candidates_by_position_par (sa: int Seq.t) (c: int Seq.t * int Seq.t) :
   (int * int) Seq.t =
   let
-    val len = Seq.length sa
-    val sc: (int * int) array = ForkJoin.alloc len
+    val num_rows = Seq.length sa
+    val sc: (int * int) array = ForkJoin.alloc num_rows
     val (above, below) = c
   in
-    ForkJoin.parfor 5000 (0, len) (fn i =>
+    ForkJoin.parfor 5000 (0, num_rows) (fn i =>
       Array.update (sc, Seq.nth sa i, (Seq.nth above i, Seq.nth below i)));
     ArraySlice.full sc
   end

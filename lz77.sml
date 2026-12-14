@@ -13,21 +13,21 @@ val abracadabra =
 
 fun get_length (factors: factor Seq.t) : int =
   let
-    val factor_count = Seq.length factors
+    val num_factors = Seq.length factors
     fun len (Lit _) = 1
       | len (Copy (n, _)) = n
   in
-    SeqBasis.reduce 1000 op+ 0 (0, factor_count) (fn i =>
+    SeqBasis.reduce 1000 op+ 0 (0, num_factors) (fn i =>
       len (Seq.nth factors i))
   end
 
 fun decode (factors: factor Seq.t) : Word8Vector.vector =
   let
-    val count = Seq.length factors
+    val num_factors = Seq.length factors
     val out = Word8Array.array (get_length factors, 0w0)
 
     fun walk (i, pos) =
-      if i = count then
+      if i = num_factors then
         ()
       else
         case Seq.nth factors i of
@@ -124,11 +124,11 @@ fun nearest_smaller_values (rows: int Seq.t) : (int Seq.t * int Seq.t) =
 fun sort_candidates_by_position (sa: int Seq.t) (c: int Seq.t * int Seq.t) :
   (int * int) Seq.t =
   let
-    val len = Seq.length sa
-    val sc = Array.array (len, (~1, ~1))
+    val num_rows = Seq.length sa
+    val sc = Array.array (num_rows, (~1, ~1))
     val (above, below) = c
   in
-    ( Util.for (0, len) (fn i =>
+    ( Util.for (0, num_rows) (fn i =>
         Array.update (sc, Seq.nth sa i, (Seq.nth above i, Seq.nth below i)))
     ; ArraySlice.full sc
     )
