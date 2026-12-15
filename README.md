@@ -3,7 +3,7 @@
 Parallel LZ77 factorization in [MaPLe](https://github.com/MPLLang/mpl), after Shun and Zhao,
 "Practical Parallel Lempel-Ziv Factorization" (DCC 2013).
 
-On 64 cores it factorizes 10 MB of text in about 1.1 s, about 15 times faster than a sequential
+On 64 cores it factorizes 10 MB of text in about 1 s, 16 to 17 times faster than a sequential
 version of the same pipeline.
 
 ![Speedup against the sequential baseline, 1 to 64 cores](docs/speedup.png)
@@ -48,14 +48,14 @@ Seconds, median of 5 runs.
 
 | | `-impl` | 1 core | 64 cores | speedup |
 | --- | --- | --- | --- | --- |
-| sequential baseline | `seq` | 16.57 | | |
-| parallel, sequential walk | `par-walk` | 21.86 | 1.24 | 13.4× |
-| parallel, pointer jumping | `par-jump` | 28.88 | 1.44 | 11.5× |
-| parallel, jumping over samples (the default) | `par` | 23.11 | 1.09 | 15.2× |
+| sequential baseline | `seq` | 17.08 |  |  |
+| parallel, sequential walk | `par-walk` | 22.40 | 1.22 | 14.0× |
+| parallel, pointer jumping | `par-jump` | 29.06 | 1.42 | 12.0× |
+| parallel, jumping over samples (the default) | `par` | 23.54 | 1.01 | 16.8× |
 
-The suffix array is about two thirds of the 64-core run. Times on this machine move by a few
-percent from one sitting to the next: fifteen minutes earlier the same `par` took 1.01 s, which
-is 16.5×.
+The suffix array is almost 70 percent of the 64-core run. Times on this machine move by a few
+percent from one sitting to the next: another sitting the same afternoon gave the same program
+0.99 s, which is 17.3×.
 
 ![Seconds in each stage on 64 cores](docs/stages.png)
 
