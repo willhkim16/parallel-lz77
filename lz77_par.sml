@@ -327,7 +327,9 @@ fun parse_sample (sample_spacing: int) (input: Word8Vector.vector)
           landing_sample
         end
 
-    val long_pointers = Seq.tabulate long_pointer_of (num_samples + 1)
+    val long_pointers = ArraySlice.full
+      (SeqBasis.tabulate (Int.max ((5000 div sample_spacing), 1))
+         (0, num_samples + 1) long_pointer_of)
 
 
     val sample_marks = jump_marks long_pointers
@@ -350,7 +352,9 @@ fun parse_sample (sample_spacing: int) (input: Word8Vector.vector)
       else
         ()
 
-    val _ = ForkJoin.parfor 100 (0, num_samples) fill_from_sample
+    val _ =
+      ForkJoin.parfor (Int.max ((5000 div sample_spacing), 1)) (0, num_samples)
+        fill_from_sample
 
     val position_marks = ArraySlice.full position_marks
   in
