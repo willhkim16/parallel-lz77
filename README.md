@@ -48,8 +48,8 @@ The sequential version and a brute-force reference are in `lz77.sml`. The parall
 
 Timed on four AMD Opteron 6272, 64 cores, built with MaPLe at commit `ca92f64`. `seq` is this
 project's own sequential baseline, run on one core: the same suffix array, then plain loops. It
-is not a tuned sequential LZ77. A speedup is `seq`'s time over the parallel time. Times are
-seconds, the median of 5 runs. The inputs are listed in [`INPUTS.md`](INPUTS.md).
+is not a tuned sequential LZ77. A speedup is `seq`'s time over the parallel time. Each time is
+the median of 5 runs. The inputs are listed in [`INPUTS.md`](INPUTS.md).
 
 On 10 MB of patent citation text, with each of the three parses:
 

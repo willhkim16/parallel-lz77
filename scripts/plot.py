@@ -32,6 +32,8 @@ TEXT, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 
 PARSES = ("walk", "jump", "sample")
 BOTH = "match and parse"
+# What the plot calls that combined curve: the names of the two parallel stages it adds up.
+DRAWN = {BOTH: "longest match + parse"}
 
 
 def medians(path, inp, log, par, self_):
@@ -114,8 +116,8 @@ def main():
     for k, what, pts in curves:
         xs, ys = zip(*pts)
         ax.plot(xs, ys, color=SERIES[k], linewidth=2, marker=MARKERS[k], markersize=7, markeredgecolor="white",
-                markeredgewidth=1.5, solid_capstyle="round", solid_joinstyle="round", label=what, zorder=3)
-        ends.append([ys[-1], what, f"{ys[-1]:.1f}×"])
+                markeredgewidth=1.5, solid_capstyle="round", solid_joinstyle="round", label=DRAWN.get(what, what), zorder=3)
+        ends.append([ys[-1], DRAWN.get(what, what), f"{ys[-1]:.1f}×"])
     # value labels at the line ends, nudged apart so they never sit on each other
     span = ax.get_ylim()[1] - ax.get_ylim()[0]
     ends.sort()
