@@ -128,6 +128,13 @@ def main():
     for y, what, label, at in ends:
         ax.annotate(f"{what}  {label}", (top, at), xytext=(8, 0), textcoords="offset points", va="center", color=TEXT, fontsize=9)
     ax.set_xticks(procs)
+    # every processor count gets a tick; one too close to the last labelled tick goes without a number
+    shown, last = [], None
+    for q in procs:
+        near = last is not None and q - last < 0.04 * (top - 1)
+        shown.append("" if near else str(q))
+        last = last if near else q
+    ax.set_xticklabels(shown)
     ax.set_xlabel("processors", color=TEXT)
     ax.set_ylabel("speedup", color=TEXT)
     ax.set_title(f"{a.input}, {a.impl}: {kind}", color=TEXT, fontsize=10, loc="left")
