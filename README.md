@@ -29,6 +29,9 @@ of the longest match that starts anywhere earlier. For `abracadabra`:
 
 ## How it works
 
+The sequential version and a brute-force reference are in `lz77.sml`. The parallel version is in
+`lz77_par.sml`.
+
 1. **Suffix array.** Reused, see [Credits](#credits).
 2. **Nearest smaller values** in the suffix array give every position two candidate matches.
    A min tree replaces the usual stack.
