@@ -18,7 +18,10 @@ make                                            # build/main
 ./build/main @mpl procs 64 -- FILE -impl par
 ```
 
-The program decodes its own output and compares it with the input.
+It prints the seconds for each stage and for the whole run, then MaPLe's runtime statistics, then
+the number of factors and `roundtrip ok`: it decodes its own output and compares it with the
+input. The factors are not written to a file. The other programs and options are listed at the
+top of `main.sml`.
 
 ## What it computes
 
@@ -43,13 +46,14 @@ The sequential version and a brute-force reference are in `lz77.sml`. The parall
 
 ## Results
 
-Timed on four AMD Opteron 6272, 64 cores. `seq` is the sequential version on one core, and a
-speedup is its time over the parallel time. Times are seconds, the median of 5 runs. The inputs
-are listed in [`INPUTS.md`](INPUTS.md).
+Timed on four AMD Opteron 6272, 64 cores, built with MaPLe at commit `ca92f64`. `seq` is this
+project's own sequential baseline, run on one core: the same suffix array, then plain loops. It
+is not a tuned sequential LZ77. A speedup is `seq`'s time over the parallel time. Times are
+seconds, the median of 5 runs. The inputs are listed in [`INPUTS.md`](INPUTS.md).
 
 On 10 MB of patent citation text, with each of the three parses:
 
-| | `-impl` | 1 core | 64 cores | speedup |
+| | `-impl` | 1 core (s) | 64 cores (s) | speedup |
 | --- | --- | --- | --- | --- |
 | sequential baseline | `seq` | 17.08 |  |  |
 | parallel, sequential walk | `par-walk` | 22.40 | 1.22 | 14.0× |
@@ -66,7 +70,7 @@ Most of what is left at 64 cores is the suffix array, which is reused code:
 The same split on three more 10 MB inputs, with `seq` on one core and `par` on 64. The last three
 rows are medians of 3 runs.
 
-| input | `seq` | `par` | speedup | suffix array | other stages |
+| input | `seq` (s) | `par` (s) | speedup | suffix array (s) | other stages (s) |
 | --- | --- | --- | --- | --- | --- |
 | patent text | 17.08 | 1.01 | 16.8× | 0.70 | 0.30 |
 | English text | 30.27 | 1.54 | 19.7× | 1.28 | 0.26 |
