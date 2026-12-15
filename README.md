@@ -43,8 +43,11 @@ The sequential version and a brute-force reference are in `lz77.sml`. The parall
 
 ## Results
 
-10 MB of patent citation text (see [`INPUTS.md`](INPUTS.md)) on four AMD Opteron 6272, 64 cores.
-Seconds, median of 5 runs.
+Timed on four AMD Opteron 6272, 64 cores. `seq` is the sequential version on one core, and a
+speedup is its time over the parallel time. Times are seconds, the median of 5 runs. The inputs
+are listed in [`INPUTS.md`](INPUTS.md).
+
+On 10 MB of patent citation text, with each of the three parses:
 
 | | `-impl` | 1 core | 64 cores | speedup |
 | --- | --- | --- | --- | --- |
@@ -53,19 +56,38 @@ Seconds, median of 5 runs.
 | parallel, pointer jumping | `par-jump` | 29.06 | 1.42 | 12.0× |
 | parallel, jumping over samples (the default) | `par` | 23.54 | 1.01 | 16.8× |
 
-The suffix array is almost 70 percent of the 64-core run. Times on this machine move by a few
-percent from one sitting to the next: another sitting the same afternoon gave the same program
-0.99 s, which is 17.3×.
+Times on this machine move by a few percent from one sitting to the next. Another sitting the
+same afternoon gave `par` 0.99 s, which is 17.3×.
+
+Most of what is left at 64 cores is the suffix array, which is reused code:
 
 ![Seconds in each stage on 64 cores](docs/stages.png)
+
+The same split on three more 10 MB inputs, with `seq` on one core and `par` on 64. The last three
+rows are medians of 3 runs.
+
+| input | `seq` | `par` | speedup | suffix array | other stages |
+| --- | --- | --- | --- | --- | --- |
+| patent text | 17.08 | 1.01 | 16.8× | 0.70 | 0.30 |
+| English text | 30.27 | 1.54 | 19.7× | 1.28 | 0.26 |
+| DNA | 21.41 | 0.95 | 22.6× | 0.69 | 0.27 |
+| one letter, repeated | 36.09 | 14.73 | 2.5× | 14.00 | 0.73 |
+
+One repeated letter is the worst case, and the time is in the suffix array. It sorts by doubling
+prefixes, and on this input most suffixes stay tied until the last rounds.
 
 To reproduce, with `cit-Patents.txt` downloaded from SNAP:
 
 ```
 scripts/make-inputs.py --cit cit-Patents.txt      # build the inputs under data/
+
 scripts/run.sh -i "seq par par-walk par-jump" data/cit-10mb.txt
-scripts/collect.py                                # the table, and a bar of each run's stages
+scripts/collect.py                                # a summary, with a bar of each run's stages
 scripts/plot.py results/times.csv --input cit-10mb.txt
+
+scripts/run.sh -p 64 -r 3 -i "seq par" \
+    data/sweep-english.txt data/sweep-dna.txt data/sweep-repetitive.txt
+scripts/collect.py
 ```
 
 ## Tests
