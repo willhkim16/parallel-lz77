@@ -112,7 +112,8 @@ def main():
     fig, ax = plt.subplots(figsize=(7.8, 4.4), dpi=200)
     top = max(procs)
     ax.plot([1, top], [1, top], color=MUTED, linewidth=1, linestyle=(0, (5, 4)), zorder=1)
-    ax.annotate("ideal", (top, top), xytext=(-6, -2), textcoords="offset points", ha="right", va="top", color=MUTED, fontsize=9)
+    # above the end of the dashed line and to its left, where the line has already dropped away
+    ax.annotate("ideal", (top, top), xytext=(-12, 3), textcoords="offset points", ha="right", va="bottom", color=MUTED, fontsize=9)
     ends = []
     for k, what, pts in curves:
         xs, ys = zip(*pts)
@@ -137,8 +138,9 @@ def main():
         last = last if near else q
     ax.set_xticklabels(shown)
     ax.set_xlabel("processors", color=TEXT)
-    ax.set_ylabel("self-speedup" if a.self_ else "speedup", color=TEXT)
-    ax.set_title(f"{a.input}, {a.impl}: {kind}", color=TEXT, fontsize=10, loc="left")
+    ax.set_ylabel("self-speedup  T(1) / T(P)" if a.self_ else "speedup", color=TEXT)
+    # the axis already says how self-speedup is computed, so the title does not repeat it
+    ax.set_title(f"{a.input}, {a.impl}: " + ("self-speedup" if a.self_ else kind), color=TEXT, fontsize=10, loc="left")
     ax.grid(True, color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     for s in ("top", "right"):

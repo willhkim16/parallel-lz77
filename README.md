@@ -3,8 +3,8 @@
 Parallel LZ77 factorization in [MaPLe](https://github.com/MPLLang/mpl), after Shun and Zhao,
 "Practical Parallel Lempel-Ziv Factorization" (DCC 2013).
 
-On 64 cores it factorizes 10 MB of text in about 1 s. That is about 17 times faster than a
-sequential version of the same pipeline, and 24 times faster than itself on one core.
+10 MB of text takes about 1 s on 64 cores. Speedup is 17× over a sequential baseline and 24× over
+one core (self-speedup).
 
 ![Self-speedup of the whole run and of each stage, 1 to 64 cores](docs/speedup.png)
 
@@ -46,12 +46,12 @@ The sequential version and a brute-force reference are in `lz77.sml`. The parall
 
 ## Results
 
-Timed on four AMD Opteron 6272, 64 cores, built with MaPLe at commit `ca92f64`. `seq` is this
-project's own sequential baseline, run on one core: the same suffix array, then plain loops. It
-is not a tuned sequential LZ77. Two speedups are given: over `seq`, which is `seq`'s time
-divided by the parallel time on 64 cores, and self-speedup, which is the parallel program's own
-time on one core divided by its time on 64. Each time is the median of 5 runs. The inputs are
-listed in [`INPUTS.md`](INPUTS.md).
+Timed on a machine with four AMD Opteron 6272 processors, 64 cores in all, built with MaPLe at
+commit `ca92f64`. `seq` is this project's own sequential baseline, run on one core: the same
+suffix array, then plain loops. It is not a tuned sequential LZ77. Two speedups are given: over
+`seq`, which is `seq`'s time divided by the parallel time on 64 cores, and self-speedup, which
+is the parallel program's own time on one core divided by its time on 64. Each time is the
+median of 5 runs. The inputs are listed in [`INPUTS.md`](INPUTS.md).
 
 On 10 MB of patent citation text, with each of the three parses:
 
