@@ -101,7 +101,7 @@ def main():
     for _, i, label, at in ends:
         ax.annotate(f"{i}  {label}", (top, at), xytext=(8, 0), textcoords="offset points", va="center", color=TEXT, fontsize=9)
     ax.set_xticks(procs)
-    ax.set_xlabel("processors", color=TEXT)
+    ax.set_xlabel("cores", color=TEXT)
     ax.set_ylabel("seconds (log scale)" if a.logy else "seconds", color=TEXT)
     if a.logy:
         from matplotlib.ticker import FuncFormatter

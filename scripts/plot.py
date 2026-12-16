@@ -137,8 +137,8 @@ def main():
         shown.append("" if near else str(q))
         last = last if near else q
     ax.set_xticklabels(shown)
-    ax.set_xlabel("processors", color=TEXT)
-    ax.set_ylabel("self-speedup  T(1) / T(P)" if a.self_ else "speedup", color=TEXT)
+    ax.set_xlabel("cores", color=TEXT)
+    ax.set_ylabel(r"self-speedup  $T_1\,/\,T_P$" if a.self_ else "speedup", color=TEXT)
     # the axis already says how self-speedup is computed, so the title does not repeat it
     ax.set_title(f"{a.input}, {a.impl}: " + ("self-speedup" if a.self_ else kind), color=TEXT, fontsize=10, loc="left")
     ax.grid(True, color=GRID, linewidth=0.8)
