@@ -32,8 +32,9 @@ TEXT, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 
 PARSES = ("walk", "jump", "sample")
 BOTH = "match and parse"
-# What the plot calls that combined curve: the names of the two parallel stages it adds up.
-DRAWN = {BOTH: "longest match + parse"}
+# What the plot calls a curve, where that differs from the stage's name in the logs: the combined
+# curve gets the names of the two parallel stages it adds up, and each parse is drawn as "parse".
+DRAWN = {BOTH: "longest match + parse", **{name: "parse" for name in PARSES}}
 
 
 def medians(path, inp, log, par, self_):
@@ -136,7 +137,7 @@ def main():
         last = last if near else q
     ax.set_xticklabels(shown)
     ax.set_xlabel("processors", color=TEXT)
-    ax.set_ylabel("speedup", color=TEXT)
+    ax.set_ylabel("self-speedup" if a.self_ else "speedup", color=TEXT)
     ax.set_title(f"{a.input}, {a.impl}: {kind}", color=TEXT, fontsize=10, loc="left")
     ax.grid(True, color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
